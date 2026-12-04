@@ -25,7 +25,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -163,6 +170,11 @@ private fun Root(resumeTick: Int, tabRequest: Int, onTabHandled: () -> Unit, ask
     BackHandler(enabled = showSettings) { showSettings = false }
     BackHandler(enabled = !showSettings && pager.currentPage != 0) { scope.launch { pager.animateScrollToPage(0) } }
 
+    // The dock must sit above the phone's bottom gesture zone (home / switch-apps swipe), which on many
+    // phones (Xiaomi, Realme, Oppo…) is taller than the navigation bar. Use whichever is bigger.
+    val gestureBottom = WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures)
+        .only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize()) {
             Row(
@@ -180,7 +192,7 @@ private fun Root(resumeTick: Int, tabRequest: Int, onTabHandled: () -> Unit, ask
                     Icon(Icons.Default.Settings, contentDescription = "Settings")
                 }
             }
-            CompositionLocalProvider(LocalDockPadding provides dockSpace(1)) {
+            CompositionLocalProvider(LocalDockPadding provides dockSpace(1) + gestureBottom) {
                 HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
                     when (page) {
                         0 -> HomeScreen(resumeTick, visible = pager.currentPage == 0, askNotifications = askNotifications,
@@ -203,7 +215,11 @@ private fun Root(resumeTick: Int, tabRequest: Int, onTabHandled: () -> Unit, ask
                     pager.scrollToPage(p, (f - p).coerceIn(0f, 0.99f))
                 }
             },
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = gestureBottom + 12.dp)
+                // Sliding along the dock must never count as Android's edge "back" swipe.
+                .systemGestureExclusion()
         )
         AnimatedVisibility(
             showSettings,

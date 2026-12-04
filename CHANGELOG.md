@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.0.2]
+- Fixed: sliding along the dock could send the app to the home screen (Android's gesture navigation). The dock now sits above your phone's gesture area, and its edges no longer trigger the "back" swipe
+
 ## [1.0.1]
 - Fixed: titles and card headings were invisible (dark text on dark background) in dark mode
 - New: step-by-step help when Android shows "App was denied access" for Usage access, with a button to open Plugo's App info
