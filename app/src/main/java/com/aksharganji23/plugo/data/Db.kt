@@ -16,7 +16,9 @@ data class Session(
     val endLevel: Int?,
     val screenOnMs: Long,
     /** True when Plugo started mid-way (e.g. right after install), so the start isn't a real unplug. */
-    val partial: Boolean
+    val partial: Boolean,
+    /** Battery use split by connection: time spent and % used on Wi-Fi, mobile data and offline. */
+    val net: NetSplit = NetSplit()
 ) {
     val isOpen: Boolean get() = endMs == null
     fun durationMs(now: Long = System.currentTimeMillis()): Long = ((endMs ?: now) - startMs).coerceAtLeast(0)
@@ -29,6 +31,18 @@ data class Session(
 }
 
 data class Reading(val t: Long, val level: Int)
+
+/** Per-session Wi-Fi / mobile data / offline split. */
+data class NetSplit(
+    val wifiMs: Long = 0, val mobileMs: Long = 0, val offMs: Long = 0,
+    val wifiUsed: Int = 0, val mobileUsed: Int = 0, val offUsed: Int = 0,
+    val wifiBytes: Long = -1, val mobileBytes: Long = -1
+) {
+    val hasData: Boolean get() = wifiMs + mobileMs + offMs > 0
+}
+
+/** Network kinds Plugo tracks. Column names in the sessions table. */
+enum class Net(val col: String) { WIFI("wifi"), MOBILE("mobile"), OFF("off") }
 
 data class AppUsage(
     val pkg: String,
@@ -55,7 +69,10 @@ class Db private constructor(context: Context) : SQLiteOpenHelper(context, "plug
                 start_ms INTEGER NOT NULL, start_level INTEGER NOT NULL,
                 end_ms INTEGER, end_level INTEGER,
                 screen_on_ms INTEGER NOT NULL DEFAULT 0,
-                partial INTEGER NOT NULL DEFAULT 0)"""
+                partial INTEGER NOT NULL DEFAULT 0,
+                wifi_ms INTEGER NOT NULL DEFAULT 0, mobile_ms INTEGER NOT NULL DEFAULT 0, off_ms INTEGER NOT NULL DEFAULT 0,
+                wifi_used INTEGER NOT NULL DEFAULT 0, mobile_used INTEGER NOT NULL DEFAULT 0, off_used INTEGER NOT NULL DEFAULT 0,
+                wifi_bytes INTEGER NOT NULL DEFAULT -1, mobile_bytes INTEGER NOT NULL DEFAULT -1)"""
         )
         db.execSQL("CREATE TABLE readings(session_id INTEGER NOT NULL, t INTEGER NOT NULL, level INTEGER NOT NULL)")
         db.execSQL("CREATE INDEX idx_readings ON readings(session_id)")
@@ -99,6 +116,22 @@ class Db private constructor(context: Context) : SQLiteOpenHelper(context, "plug
     fun addScreenOn(id: Long, ms: Long) {
         if (ms <= 0) return
         writableDatabase.execSQL("UPDATE sessions SET screen_on_ms = screen_on_ms + ? WHERE id=?", arrayOf<Any>(ms, id))
+    }
+
+    /** Adds time spent on [net] to the session. */
+    fun addNetTime(id: Long, net: Net, ms: Long) {
+        if (ms <= 0) return
+        writableDatabase.execSQL("UPDATE sessions SET ${net.col}_ms = ${net.col}_ms + ? WHERE id=?", arrayOf<Any>(ms, id))
+    }
+
+    /** Adds battery % used while on [net]. */
+    fun addNetUsed(id: Long, net: Net, pct: Int) {
+        if (pct <= 0) return
+        writableDatabase.execSQL("UPDATE sessions SET ${net.col}_used = ${net.col}_used + ? WHERE id=?", arrayOf<Any>(pct, id))
+    }
+
+    fun setNetBytes(id: Long, wifi: Long, mobile: Long) {
+        writableDatabase.update("sessions", ContentValues().apply { put("wifi_bytes", wifi); put("mobile_bytes", mobile) }, "id=?", arrayOf(id.toString()))
     }
 
     fun deleteSession(id: Long) {
@@ -191,7 +224,17 @@ class Db private constructor(context: Context) : SQLiteOpenHelper(context, "plug
                     endMs = c.getColumnIndexOrThrow("end_ms").let { if (c.isNull(it)) null else c.getLong(it) },
                     endLevel = c.getColumnIndexOrThrow("end_level").let { if (c.isNull(it)) null else c.getInt(it) },
                     screenOnMs = c.getLong(c.getColumnIndexOrThrow("screen_on_ms")),
-                    partial = c.getInt(c.getColumnIndexOrThrow("partial")) == 1
+                    partial = c.getInt(c.getColumnIndexOrThrow("partial")) == 1,
+                    net = NetSplit(
+                        wifiMs = c.getLong(c.getColumnIndexOrThrow("wifi_ms")),
+                        mobileMs = c.getLong(c.getColumnIndexOrThrow("mobile_ms")),
+                        offMs = c.getLong(c.getColumnIndexOrThrow("off_ms")),
+                        wifiUsed = c.getInt(c.getColumnIndexOrThrow("wifi_used")),
+                        mobileUsed = c.getInt(c.getColumnIndexOrThrow("mobile_used")),
+                        offUsed = c.getInt(c.getColumnIndexOrThrow("off_used")),
+                        wifiBytes = c.getLong(c.getColumnIndexOrThrow("wifi_bytes")),
+                        mobileBytes = c.getLong(c.getColumnIndexOrThrow("mobile_bytes"))
+                    )
                 )
             }
         }

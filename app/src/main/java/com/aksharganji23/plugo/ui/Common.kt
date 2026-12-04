@@ -166,3 +166,55 @@ fun Pill(text: String, color: Color) {
         modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp)
     )
 }
+
+/**
+ * Battery use per connection for one session: time on Wi-Fi / mobile data / offline,
+ * % battery used on each, drain per hour and data used.
+ */
+@Composable
+fun NetSplitCard(net: com.aksharganji23.plugo.data.NetSplit, live: Boolean = false) {
+    val rows = listOf(
+        Triple("📶 Wi-Fi", net.wifiMs, net.wifiUsed) to net.wifiBytes,
+        Triple("📱 Mobile data", net.mobileMs, net.mobileUsed) to net.mobileBytes,
+        Triple("✈️ Offline", net.offMs, net.offUsed) to -1L
+    ).filter { it.first.second > 60_000 || it.first.third > 0 }
+    val totalUsed = (net.wifiUsed + net.mobileUsed + net.offUsed).coerceAtLeast(1)
+    PCard {
+        Text("Wi-Fi vs mobile data", style = MaterialTheme.typography.titleMedium)
+        Text(
+            if (live) "This session so far · battery % lost while on each connection" else "Battery % lost while on each connection",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(10.dp))
+        if (rows.isEmpty()) {
+            Text("Inka data ledu – konchem sepu tarvata chudu 🙂", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        rows.forEach { (r, bytes) ->
+            val (name, ms, used) = r
+            val rate = if (ms > 3 * 60_000) used / (ms / 3_600_000.0) else 0.0
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(name, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        buildList {
+                            add(com.aksharganji23.plugo.notify.Fmt.dur(ms))
+                            if (rate > 0) add("${com.aksharganji23.plugo.notify.Fmt.rate(rate)}%/h")
+                            if (bytes >= 0) add(com.aksharganji23.plugo.notify.Fmt.bytes(bytes))
+                        }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text("$used%", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { used.toFloat() / totalUsed }, modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = when {
+                    name.contains("Wi-Fi") -> Cv.colors.brandText
+                    name.contains("Mobile") -> Cv.colors.accent
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                trackColor = MaterialTheme.colorScheme.surfaceVariant, drawStopIndicator = {}
+            )
+        }
+    }
+}

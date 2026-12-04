@@ -7,12 +7,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import com.aksharganji23.plugo.data.Db
+import com.aksharganji23.plugo.data.Net
 import com.aksharganji23.plugo.data.Prefs
 import com.aksharganji23.plugo.notify.Fmt
 import com.aksharganji23.plugo.notify.MessageBank
@@ -37,12 +41,27 @@ class TrackerService : Service() {
     private var lastCharging: Boolean? = null
     private var screenOnSince = 0L
 
+    // Wi-Fi / mobile data / offline split. Android tells us when the connection changes – no polling.
+    private var curNet = Net.OFF
+    private var netSince = 0L
+    private val netCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            val n = when {
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> Net.WIFI
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> Net.MOBILE
+                else -> Net.OFF
+            }
+            onIo { switchNet(n) }
+        }
+        override fun onLost(network: Network) { onIo { switchNet(Net.OFF) } }
+    }
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> onBattery(intent)
-                Intent.ACTION_SCREEN_ON -> io.execute { screenOnSince = System.currentTimeMillis() }
-                Intent.ACTION_SCREEN_OFF -> io.execute { flushScreen() }
+                Intent.ACTION_SCREEN_ON -> onIo { screenOnSince = System.currentTimeMillis() }
+                Intent.ACTION_SCREEN_OFF -> onIo { flushScreen() }
                 // Plug events: the battery broadcast follows right after, but handle them straight away too.
                 Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED -> {
                     registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { sticky ->
@@ -83,6 +102,18 @@ class TrackerService : Service() {
             addAction(Intent.ACTION_SCREEN_OFF)
         }
         ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val cm = getSystemService(ConnectivityManager::class.java)
+        curNet = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }?.let {
+            when {
+                it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> Net.WIFI
+                it.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> Net.MOBILE
+                else -> Net.OFF
+            }
+        } ?: Net.OFF
+        netSince = System.currentTimeMillis()
+        liveNetSince.value = netSince
+        liveNet.value = curNet
+        try { cm.registerDefaultNetworkCallback(netCallback) } catch (_: Exception) {}
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -90,9 +121,15 @@ class TrackerService : Service() {
     override fun onDestroy() {
         running.value = false
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
-        io.execute { flushScreen() }
+        try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(netCallback) } catch (_: Exception) {}
+        io.execute { flushScreen(); flushNet() }
         io.shutdown()
         super.onDestroy()
+    }
+
+    /** Queue work on the tracker thread; ignored once the service is shutting down. */
+    private fun onIo(block: () -> Unit) {
+        try { io.execute(block) } catch (_: java.util.concurrent.RejectedExecutionException) {}
     }
 
     private fun currentLevel(): Int =
@@ -110,13 +147,14 @@ class TrackerService : Service() {
         // BATTERY_CHANGED also fires for tiny voltage/temperature changes – ignore those.
         if (level == lastLevel && charging == lastCharging) return
         val stateChanged = charging != lastCharging
+        val prev = lastLevel
         lastLevel = level
         lastCharging = charging
-        io.execute { handle(level, charging, stateChanged) }
+        onIo { handle(level, charging, stateChanged, prev) }
     }
 
     /** Runs on the single background thread. */
-    private fun handle(level: Int, charging: Boolean, stateChanged: Boolean) {
+    private fun handle(level: Int, charging: Boolean, stateChanged: Boolean, prevLevel: Int) {
         val db = Db.get(this)
         val now = System.currentTimeMillis()
         var open = db.openSession()
@@ -136,9 +174,13 @@ class TrackerService : Service() {
                 val partial = knownBefore != 1L
                 val id = db.startSession(now, level, partial)
                 if (getSystemService(PowerManager::class.java).isInteractive) screenOnSince = now
+                netSince = now
+                liveNetSince.value = now
                 open = db.session(id)
             } else if (!stateChanged) {
                 db.addReading(open.id, now, level)
+                // The % that just dropped is charged to the connection the phone is on right now.
+                if (prevLevel > level) db.addNetUsed(open.id, curNet, prevLevel - level)
                 Db.bump()
             }
             open?.let { checkLowAlerts(it.id, level, it) }
@@ -155,11 +197,36 @@ class TrackerService : Service() {
         Db.get(this).addScreenOn(open.id, System.currentTimeMillis() - from)
     }
 
+    /** Called on the io thread when the connection changes. */
+    private fun switchNet(n: Net) {
+        if (n == curNet) return
+        flushNet()
+        curNet = n
+        liveNet.value = n
+    }
+
+    /** Adds the time since the last connection change to the open session. */
+    private fun flushNet() {
+        val now = System.currentTimeMillis()
+        val open = Db.get(this).openSession()
+        if (open != null && netSince > 0) {
+            Db.get(this).addNetTime(open.id, curNet, now - maxOf(netSince, open.startMs))
+            Db.bump()
+        }
+        netSince = now
+        liveNetSince.value = now
+    }
+
     private fun endSession(id: Long, now: Long, level: Int) {
         flushScreen()
+        flushNet()
         val db = Db.get(this)
         db.endSession(id, now, level)
         val s = db.session(id) ?: return
+        try {
+            val (wifi, mobile) = UsageCollector.deviceBytes(this, s.startMs, now)
+            db.setNetBytes(id, wifi, mobile)
+        } catch (_: Exception) {}
         // Per-app usage – calculated once, here.
         try {
             db.saveUsage(id, UsageCollector.collect(this, s.startMs, now))
@@ -221,6 +288,9 @@ class TrackerService : Service() {
         val isRunning: StateFlow<Boolean> = running
 
         val live = MutableStateFlow(Live())
+        val liveNet = MutableStateFlow(Net.OFF)
+        /** When the current connection period started (its time isn't saved until the next change). */
+        val liveNetSince = MutableStateFlow(0L)
 
         fun start(context: Context) {
             try {

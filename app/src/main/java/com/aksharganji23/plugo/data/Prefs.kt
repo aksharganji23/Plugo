@@ -23,36 +23,36 @@ data class Settings(
 /** Small key-value store (SharedPreferences – no DataStore dependency). */
 object Prefs {
     private const val FILE = "plugo"
-    private lateinit var sp: SharedPreferences
+    private lateinit var store: SharedPreferences
     private val _settings = MutableStateFlow(Settings())
     val settings: StateFlow<Settings> = _settings
 
     fun init(context: Context) {
-        if (::sp.isInitialized) return
-        sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (::store.isInitialized) return
+        store = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         _settings.value = read()
     }
 
-    fun sp(context: Context): SharedPreferences { init(context); return sp }
+    fun sp(context: Context): SharedPreferences { init(context); return store }
 
     private fun read() = Settings(
-        theme = sp.getInt("theme", 0),
-        dockTransparency = sp.getInt("dock_t", 35),
-        lowOn = sp.getBoolean("low_on", true),
-        lowLevel = sp.getInt("low_level", 15),
-        criticalOn = sp.getBoolean("crit_on", true),
-        unplugOn = sp.getBoolean("unplug_on", true),
-        unplugLevel = sp.getInt("unplug_level", 90),
-        summaryOn = sp.getBoolean("summary_on", false),
-        quietOn = sp.getBoolean("quiet_on", true),
-        cleanupDays = sp.getInt("cleanup_days", 30),
-        ignored = sp.getStringSet("ignored", emptySet())!!.toSet()
+        theme = store.getInt("theme", 0),
+        dockTransparency = store.getInt("dock_t", 35),
+        lowOn = store.getBoolean("low_on", true),
+        lowLevel = store.getInt("low_level", 15),
+        criticalOn = store.getBoolean("crit_on", true),
+        unplugOn = store.getBoolean("unplug_on", true),
+        unplugLevel = store.getInt("unplug_level", 90),
+        summaryOn = store.getBoolean("summary_on", false),
+        quietOn = store.getBoolean("quiet_on", true),
+        cleanupDays = store.getInt("cleanup_days", 30),
+        ignored = store.getStringSet("ignored", emptySet())!!.toSet()
     )
 
     fun update(context: Context, change: (Settings) -> Settings) {
         init(context)
         val s = change(_settings.value)
-        sp.edit()
+        store.edit()
             .putInt("theme", s.theme).putInt("dock_t", s.dockTransparency)
             .putBoolean("low_on", s.lowOn).putInt("low_level", s.lowLevel)
             .putBoolean("crit_on", s.criticalOn)

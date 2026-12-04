@@ -120,6 +120,17 @@ object UsageCollector {
         }.sortedByDescending { it.score }.take(40)
     }
 
+    /** Whole-phone data used on Wi-Fi and on mobile data in a time window (needs usage access); -1 if unknown. */
+    fun deviceBytes(context: Context, start: Long, end: Long): Pair<Long, Long> {
+        if (!hasAccess(context) || end <= start) return -1L to -1L
+        val nsm = context.getSystemService(NetworkStatsManager::class.java)
+        fun total(type: Int): Long = try {
+            val b = nsm.querySummaryForDevice(type, null, start, end)
+            b.rxBytes + b.txBytes
+        } catch (_: Exception) { -1L }
+        return total(ConnectivityManager.TYPE_WIFI) to total(ConnectivityManager.TYPE_MOBILE)
+    }
+
     /** Rough battery-impact score: 1 point per screen minute, 0.4 per background minute, 0.5 per background MB. */
     fun score(fgMs: Long, fgsMs: Long, bgBytes: Long): Double =
         fgMs / 60_000.0 + fgsMs / 60_000.0 * 0.4 + bgBytes / 1_000_000.0 * 0.5

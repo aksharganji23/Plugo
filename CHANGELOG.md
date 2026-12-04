@@ -5,6 +5,7 @@ First version of Plugo 🔋
 - Charge-to-charge sessions: how long your battery ran, % used, drain per hour
 - Live "running since" timer, estimated time left, comparison with your average
 - Session history with a battery graph and the top apps of each session
+- Wi-Fi vs mobile data: battery % used, time and data on each connection, per session
 - Apps tab: screen time, background time and background data per app, with Tenglish restrict suggestions
 - Only necessary alerts (low, critical, unplug at 90%) – max 3 a day, quiet at night, 300+ Tenglish messages
 - Floating glass dock (Home · Sessions · Apps), separate Settings page with accordion sections

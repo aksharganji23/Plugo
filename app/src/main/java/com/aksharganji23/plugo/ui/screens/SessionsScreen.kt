@@ -110,6 +110,12 @@ private fun SessionRow(s: Session, onClick: () -> Unit) {
                     "${s.startLevel}% → ${s.endLevel}% · ${s.used()}% used · ${Fmt.rate(s.drainPerHour())}%/h",
                     style = MaterialTheme.typography.bodyMedium
                 )
+                if (s.net.hasData) {
+                    Text(
+                        "📶 Wi-Fi ${s.net.wifiUsed}% · 📱 Mobile ${s.net.mobileUsed}%" + if (s.net.offUsed > 0) " · ✈️ ${s.net.offUsed}%" else "",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             if (s.partial) Pill("partial", Cv.colors.warning)
         }
@@ -164,6 +170,7 @@ private fun SessionDetail(id: Long, onBack: () -> Unit) {
                 }
             }
         }
+        if (s.net.hasData) item { com.aksharganji23.plugo.ui.NetSplitCard(s.net) }
         item {
             PCard {
                 Text("Battery %", style = MaterialTheme.typography.titleMedium)

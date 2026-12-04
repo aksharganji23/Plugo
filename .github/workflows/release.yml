@@ -47,8 +47,8 @@ jobs:
         env:
           PLUGO_KEYSTORE_FILE: release-keystore.jks
           PLUGO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          PLUGO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          PLUGO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PLUGO_KEY_ALIAS: plugo
+          PLUGO_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           gradle assembleRelease --stacktrace \
             -Pplugo.version="${GITHUB_REF_NAME#v}" \

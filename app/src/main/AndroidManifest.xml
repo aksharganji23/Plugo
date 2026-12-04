@@ -16,6 +16,8 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Only for the update check, which runs only when you open the app. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Knows whether you're on Wi-Fi or mobile data, to split battery use per connection. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Lets Plugo show names/icons of launcher apps in the usage list (no QUERY_ALL_PACKAGES). -->
     <queries>

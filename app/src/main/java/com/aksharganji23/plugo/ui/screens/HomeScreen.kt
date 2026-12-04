@@ -119,6 +119,21 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
                 }
             }
         }
+        if (open != null && !live.charging) {
+            item {
+                // Saved split + the current connection period that isn't saved yet.
+                val net by TrackerService.liveNet.collectAsState()
+                val since by TrackerService.liveNetSince.collectAsState()
+                val extra = if (since > 0) (now.longValue - maxOf(since, open.startMs)).coerceAtLeast(0) else 0L
+                val n = open.net
+                val shown = when (net) {
+                    com.aksharganji23.plugo.data.Net.WIFI -> n.copy(wifiMs = n.wifiMs + extra)
+                    com.aksharganji23.plugo.data.Net.MOBILE -> n.copy(mobileMs = n.mobileMs + extra)
+                    com.aksharganji23.plugo.data.Net.OFF -> n.copy(offMs = n.offMs + extra)
+                }
+                com.aksharganji23.plugo.ui.NetSplitCard(shown, live = true)
+            }
+        }
         data.last?.let { last -> item { LastSessionCard(last, data.avgMs) } }
         if (data.last == null && data.open == null) {
             item {
