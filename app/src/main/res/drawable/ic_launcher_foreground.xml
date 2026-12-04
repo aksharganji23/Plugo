@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- battery cap -->
+    <path android:fillColor="#3DDC97" android:pathData="M47,30 h14 a2,2 0 0 1 2,2 v3 h-18 v-3 a2,2 0 0 1 2,-2 z" />
+    <!-- battery body outline -->
+    <path android:fillColor="#00000000" android:strokeColor="#3DDC97" android:strokeWidth="4"
+        android:pathData="M42,35 h24 a5,5 0 0 1 5,5 v33 a5,5 0 0 1 -5,5 h-24 a5,5 0 0 1 -5,-5 v-33 a5,5 0 0 1 5,-5 z" />
+    <!-- fill level -->
+    <path android:fillColor="#00A86B" android:pathData="M43,52 h22 a2,2 0 0 1 2,2 v19 a2,2 0 0 1 -2,2 h-22 a2,2 0 0 1 -2,-2 v-19 a2,2 0 0 1 2,-2 z" />
+    <!-- bolt -->
+    <path android:fillColor="#FFFFFF" android:pathData="M56,40 L46,58 L53,58 L51,72 L62,53 L55,53 Z" />
+</vector>

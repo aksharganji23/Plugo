@@ -1,0 +1,5 @@
+<resources>
+    <color name="plugo_window_bg">#FFFFFFFF</color>
+    <color name="plugo_brand">#00A86B</color>
+    <color name="plugo_launcher_bg">#0B1F17</color>
+</resources>

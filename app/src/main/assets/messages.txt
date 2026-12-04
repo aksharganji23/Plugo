@@ -1,0 +1,371 @@
+# Plugo Tenglish message bank.
+# "# name" starts a category. One message per line. Placeholders:
+#   {pct} battery %, {time} duration, {used} % used, {app} app name, {rate} %/hour, {n} count, {ver} version
+# Add more lines any time – Plugo picks one at random and avoids repeating recent ones.
+
+# low
+🔋 Bro, {pct}% ey undi… charger ekkada pettav? 😅
+🔋 {pct}% ki vachesindi ra, charger vethuku ippude!
+⚠️ Battery {pct}% – phone ki aakali vestondi, charge pettu bro 🍔
+🔌 {pct}% maatrame migilindi, ika reels aapi charger pattuko 😬
+😰 {pct}%… ee speed lo phone tondaralo padukuntundi, plug cheyyi!
+🔋 Charge {pct}% ki padipoindi. Power bank unda? Teeyi bayataki!
+⚡ {pct}% ey bro, important calls unte ippude charge pettu.
+🪫 Battery {pct}% – nee phone "nenu alasipoyanu" antondi 😴
+🔋 {pct}%! Ippudu charge pedithe tension undadu, tarvata pedithe drama 😅
+😬 {pct}% left. Brightness taggisthe konchem ekkuva time vastundi bro.
+🔌 Mama, {pct}% ey undi. Charger ni gurthu chesuko oka sari 🙏
+🪫 {pct}% – ika games aapi, Plugo cheptunna maata vinu 😄
+🔋 Low battery alert: {pct}%. Charger daggaraki velle time vachindi!
+😅 {pct}% lo inka 2 episodes chudalanukuntunnava? Risk bro!
+⚠️ {pct}% maatrame! Maps, hotspot vaadithe inka fast ga aipotundi.
+🔋 Battery {pct}% – plug pettu, lekapothe phone sudden ga off avvochu.
+🪫 Bro {pct}%… nee phone ni konchem care cheyyi, charge pettu ❤️
+⚡ {pct}% reached. Charger mee room lo unda leka friend daggara unda? 😂
+🔋 {pct}% ey. Ippudu charge pedithe best, tarvata "ayyo" anakunda!
+😴 Battery {pct}% – phone ki rest kavali, charger ichey.
+🔌 {pct}%! Office/college lo unte charger adugu, siggu padaku 😄
+🪫 {pct}% – battery saver on chesi, charger ki direct ga vellu.
+⚠️ Alert ra: {pct}% maatrame. Ippatiki {time} nadichindi, ika chalu.
+🔋 {time} nadipinchindi phone, ippudu {pct}% – charging time bro!
+😬 {pct}%… nuvvu ignore chesthe nenu emi cheyyalenu, charge pettu 🙏
+🔋 Bro, {pct}% ki vachindi. Data off chesthe konchem save avtundi.
+⚡ {pct}% left – ee notification chusi kuda charge pettakapothe nee ishtam 😂
+🪫 Battery {pct}%. Phone ni oka pakka pettu, charger ki connect cheyyi.
+🔌 Mama {pct}% ey! Bayataki veltunte power bank marchipoku.
+🔋 {pct}% – ika serious ga charge pettalsina time vachindi bro.
+😅 Phone {pct}% lo undi, nuvvu inka scroll chestunnav… enduku bro?
+⚠️ {pct}% battery. Late night aite charge pettesi padukko 😴
+🔋 {pct}% chupistondi. Ippude plug chesthe peace of mind guaranteed ✌️
+🪫 Bro, battery {pct}% – YouTube ni konchem pakkana pettu.
+⚡ {pct}% ki padindi! Charger cable ekkada undo gurthu unda? 😄
+🔋 {pct}%. Inka konchem sepu lo "phone dead" story avvakunda chusko!
+😬 {pct}% matrame bro, video calls ippudu vaddu.
+🔌 Charge {pct}%. Plug pettu, nenu record chestha entha time nadichindo 📊
+🪫 {pct}% – phone battery kuda manishi lantide, food kavali 🍛
+🔋 Low ga undi: {pct}%. Ippatiki {used}% vaadesav ee session lo.
+
+# critical
+🚨 {pct}% ey… phone pothe nenu responsible kaadu 🙏
+🚨 Bro {pct}%! Ippude charge pettu, lekapothe phone off!
+🆘 {pct}% – idi last warning ra, charger ki parigettu 🏃
+🚨 Critical: {pct}%. Important pani unte ippude finish chey!
+🪫 {pct}% maatrame… phone ventilator meedha undi, charger kavali 😵
+🚨 {pct}%! Inka konni nimishale, plug cheyyi bro!
+🆘 Battery {pct}% – phone switch off ki ready ga undi 😬
+🚨 Mama {pct}%! Ippudu charge pettakapothe calls kuda raavu.
+😱 {pct}%… nee phone "bye bye" cheppadaniki ready!
+🚨 {pct}% critical! Battery saver on chesi, charger ki connect cheyyi.
+🆘 {pct}% – ee message chadivi charger pattuko, inka chadavaddu 😂
+🚨 Bro serious ga cheptunna, {pct}% ey undi!
+🪫 {pct}%… phone ki oxygen kavali, adi charger ey 🔌
+🚨 {pct}% – {time} nadichindi, ika ivvalante phone ki energy ledu!
+😵 {pct}% battery. Ippudu plug cheyyakapothe dark screen guaranteed.
+🚨 Last {pct}%! Location/maps vaadutunte ippude screenshot teesuko.
+🆘 {pct}% – friend ki "phone dying" ani message pettu, tarvata charge 😄
+🚨 {pct}%!! Charger ekkada unna parigettu bro 🏃‍♂️
+🪫 {pct}% ey… inka oka reel chusthe phone off 😅
+🚨 Battery almost khaali: {pct}%. Plug it in, please 🙏
+
+# unplug
+⚡ {pct}% aipoindi, ika chalu… plug teeseyi ra!
+🔌 Full ga {pct}%! Charger teeseyi, battery health ki manchidi 💚
+⚡ {pct}% reached bro – unplug chey, battery thanks chepptundi 😄
+💚 {pct}% charge aindi. Inka plug lo pedithe battery ki stress!
+🔋 {pct}% – perfect level! Ippudu charger nundi vidudala 🎉
+⚡ Bro {pct}% chalu, 100% kosam wait cheyyakku. Unplug!
+🔌 {pct}% aipoyindi, cable teeseyi – battery ekkuva rojulu bratukutundi.
+💪 {pct}%! Phone ready, nuvvu ready, charger ni pakkana pettu.
+⚡ Charged to {pct}%. Ippudu teesesthe long-term battery health super 👌
+🔋 {pct}% – idi sweet spot bro, plug teeseyi!
+💚 Battery {pct}% full aindi. Charger ki break ivvu 😄
+⚡ {pct}% vachindi, inka enduku wait chestunnav? Unplug!
+🔌 Mama, {pct}% – overcharge vaddu, plug teeseyi.
+🎉 {pct}% done! Ee session lo entha nadustundo chuddam 📊
+⚡ {pct}% charge ayyindi. Teeseyi, nenu timer start chestha ⏱️
+🔋 Bro {pct}%! Heat kuda takkuva untundi ippude teesesthe.
+💚 {pct}% – ika phone ni charger nundi rescue cheyyi 😂
+⚡ Charging {pct}% ki reach aindi. Unplug chesi enjoy chey!
+🔌 {pct}%! Night anthaa plug lo pettadam battery ki manchidi kaadu bro.
+🔋 {pct}% aipoyindi – 100% ki vellakunda aapadam smart move 🧠
+⚡ Ready bro! {pct}% – charger nundi teesesi bayataki vellu.
+💚 {pct}% charge, battery happy, nuvvu happy. Unplug! 😄
+🔌 {pct}% – ee level lo teesesthe battery cycles save avtayi.
+⚡ {pct}%! Inka konchem sepu unte 100 avtundi, kani adi avasaram ledu bro.
+🔋 Charge {pct}% complete. Plug teeseyi, next session start 🚀
+💚 {pct}% – battery doctor Plugo cheptunnadu: ippude unplug cheyyi 🩺
+⚡ {pct}% vachesindi mama, cable free cheyyi!
+🔌 {pct}% reached. Charger ki thanks cheppi teeseyi 🙏
+🔋 {pct}%! Ika chalu bro, ekkuva charge = ekkuva heat.
+⚡ {pct}% – power full, tension nil. Unplug! ✌️
+
+# summary_good
+🏆 Wah! {time} nadichindi one charge lo – record bro!
+🎉 Super session: {time}, {used}% vaadav. Battery king nuvve 👑
+💚 {time} nadichindi! Average kanna baagundi ee sari 👌
+🏆 Bro {time} lasted! Ee phone ni baaga chuskuntunnav.
+🔋 Great run: {time} lo {used}% matrame. Keep it up!
+🎉 {time} nadichindi – ee speed lo battery 2 days kuda nadustundi 😄
+💪 Session done: {time}. Drain {rate}%/hr maatrame, super!
+🏆 New best! {time} one charge lo. Party chesko 🥳
+💚 {time} – ivala battery chala cool ga undi bro.
+🔋 Baagundi! {time} nadipinchav, {used}% vaadav.
+🎉 {time} lasting session. Background apps ni control chesinanduku thanks 😄
+👑 Battery champion: {time}, average kanna ekkuva!
+💚 Calm session: {rate}%/hr drain matrame. Ilaage undali!
+🏆 {time}! Nee phone ivala marathon run chesindi 🏃
+🔋 Smooth session bro – {time}, {used}% used.
+
+# summary_bad
+📉 Ee sari {time} matrame nadichindi… evaru battery tinesaru? 👀
+😬 {time} lo {used}% poyindi. Apps tab lo chudu, culprit dorukutadu.
+📉 Average kanna takkuva: {time}. Background apps check cheyyi bro.
+😵 {rate}%/hr drain! Ee session lo ekkado leak undi, Apps tab open cheyyi.
+📉 Bro {time} ey nadichindi. Nenu top drainers list ready chesa 📋
+😬 Short session: {time}. Gaming/video ekkuva chesava? 😄
+📉 Battery fast ga poyindi – {used}% in {time}. Check chey!
+👀 {time} matrame… evaro app background lo party chestondi.
+😵 Drain {rate}%/hr – idi normal kaadu bro. Apps tab chudu.
+📉 Ee session weak: {time}. Restrict suggestions chudu, help avtayi.
+😬 {time} lo phone alasipoindi. Brightness, data, location check cheyyi.
+📉 Below average session: {time}. Nenu reason vethukutha 🔍
+👀 {used}% poyindi {time} lo – suspicious bro!
+😵 Phone ivala chala tired ga undi – {time} matrame.
+📉 {time} – average kanna chala takkuva. Top apps chuddam padha.
+
+# summary_normal
+📊 Session done: {time}, {used}% vaadav.
+🔋 {time} nadichindi ee charge. Normal session bro.
+📊 {time} lasted, drain {rate}%/hr. Average range lone undi 👍
+🔌 Charge to charge: {time}. Plugo record chesindi ✅
+📊 Ee sari {time}. Nee usual ki daggarlo undi.
+🔋 {time}, {used}% used – decent session bro.
+📊 Normal run: {time}. Details kosam Sessions tab chudu.
+👍 {time} nadichindi, emi problem ledu.
+📊 Session saved: {time} · {used}% · {rate}%/hr.
+🔋 Steady ga {time} nadichindi bro.
+
+# fast_drain
+🔥 Enti idi? Ivala battery fast ga potondi – {rate}%/hr!
+👀 Evaro battery tinestunnaru… {rate}%/hr drain bro.
+🔥 {rate}%/hr – normal kanna fast. Apps tab lo culprit chudu.
+😵 Speed ga khaali avtondi! {rate}%/hr drain ee session lo.
+🔥 Battery ki fever vachinattundi – {rate}%/hr 🤒
+👀 Ee session lo drain ekkuva: {rate}%/hr. Background apps check!
+🔥 {rate}%/hr! Hotspot leka GPS on lo unda?
+😬 Fast drain alert: {rate}%/hr. Brightness konchem taggisthe help avtundi.
+🔥 Bro {rate}%/hr – ee speed lo {time} lo khaali!
+👀 Normal kaadu ee drain, {rate}%/hr. Restrict suggestions chudu.
+
+# restrict
+🚫 {app} {time} background lo run aindi, nuvvu open chesindi chala takkuva – restrict cheyyi bro!
+👀 {app} nuvvu vaadakapoina background lo busy ga undi. Restrict chesthe battery save!
+🔋 {app} background lo {time} – idi avasarama? Restrict try cheyyi.
+🚫 {app} silent ga battery tinestondi. Oka sari restrict chesi chudu.
+😤 {app} – nuvvu open cheyyakapoina background lo data vaadesindi!
+🔍 Culprit dorikadu: {app}. Restrict chesthe next session lo difference chudu.
+🚫 {app} ni background lo kattadi cheyyi bro – battery thanks chepptundi.
+👀 {app} {time} background activity. Restrict = extra battery time 💚
+🔋 {app} ekkuva background pani chestondi. Restricted ki pettu.
+😅 {app} ki rest ivvu bro, background lo enduku tirugutondi?
+🚫 {app} – background lo heavy. Notifications late ga raavochu kani battery save avtundi.
+🔍 {app} ni restrict chesthe ee session lo kanna ekkuva time nadavochu.
+👀 {app} nuvvu chudanappudu kuda pani chestondi… suspicious!
+🚫 Background lo {app} – restrict chesi, avasaram aite malli open cheyyi.
+🔋 {app} vaadakapoina battery vaadutondi. Restrict cheyyi mama.
+😤 {app} background bully! Restrict button nokku 👇
+🚫 {app}: high background usage. Battery settings lo Restricted pettu.
+👀 {app} ivala ekkuva background time teesukundi – check cheyyi.
+🔋 {app} ni restrict chesthe battery life improve avvochu bro.
+🚫 {app} background lo data + time rendu ekkuva. Restrict best option.
+
+# repeat
+🔁 {app} last {n} sessions lo top drainers lo undi – idi habit aipoindi bro!
+🔁 Malli {app}! {n} sessions nundi battery tinestondi.
+🔁 {app} repeat offender – {n} sessions lo top 3 lo undi. Restrict cheyyi!
+🔁 Bro {app} ni chusthe prathi session lo top lo untadi ({n} times).
+🔁 {app} – {n} sessions consistent ga battery thief 🕵️
+🔁 {n} sessions lo {app} top drainers lo undi. Ika decide chey bro.
+🔁 {app} again! {n} times top list lo. Restrict try cheyyi.
+🔁 {app} ki battery meedha prema ekkuva – {n} sessions lo top 😄
+
+# better
+📈 Last session kanna {time} ekkuva nadustondi – super bro!
+📈 Ee sari {time} extra nadichindi, restrict pani chesindi 😎
+📈 Average kanna {time} better – keep going!
+📈 Battery improve aindi: {time} ekkuva ee session lo.
+📈 Wah, {time} more than average. Ee settings baagunnayi 👌
+
+# worse
+📉 Ee sari {time} takkuva nadichindi average kanna.
+📉 Last session kanna {time} takkuva. Apps tab lo reason chudu.
+📉 Average kanna {time} short – evaro battery tinestunnaru 👀
+📉 {time} takkuva ee sari. Background apps check cheyyi bro.
+📉 Hmm, {time} less than usual. Brightness/data check cheyyi.
+
+# update
+🎉 Kotha version vachindi! Plugo {ver} ready.
+🚀 Plugo {ver} out bro – update cheyyi!
+✨ Plugo {ver} – kotha features vachayi, update chey.
+🎉 Update ready: Plugo {ver}. Nee history safe ga untundi.
+🚀 {ver} vachindi! Oka tap tho update.
+
+# update_ready
+✅ Plugo {ver} download aindi – tap chesi install cheyyi.
+✅ {ver} ready bro! Tap → Update.
+✅ Safety check pass ✔️ Plugo {ver} install cheyyadaniki ready.
+
+# test
+🔔 Test notification bro – Plugo pani chestondi ✅
+🔔 Hello mama! Notifications correct ga vastunnayi 👍
+🔔 Test: Plugo ikkade undi, nee battery ni chustondi 👀
+🔔 Ding! Idi test matrame, tension padaku 😄
+🔔 Plugo test – sound, vibration anni ok aa? ✅
+
+# low
+🔋 {pct}% – charger ni friend ki ichava? Tirigi teesko 😂
+🪫 Bro, {pct}% lo undi phone. Ippude charge, tarvata chill.
+⚠️ {pct}%! Night bayataki veltunte idi danger zone.
+🔋 Charge {pct}%. Background apps close chesthe konchem time vastundi.
+😬 {pct}% ey… phone ni chusi naaku jaali vestondi 🥺
+🔌 {pct}% – plug pettu, Plugo nee session ni save chestundi 📊
+🪫 {pct}% lo undi. Bus/auto lo unte power bank use cheyyi.
+🔋 Low alert: {pct}%! Phone ki snack time 🍪
+⚡ {pct}%… "inka konchem" ani ignore cheyyaku bro.
+🔋 {pct}% left – {time} nadichindi, ika rest ivvu phone ki.
+😅 {pct}%! Charger lekapothe battery saver on cheyyi.
+🪫 Mama {pct}%… ippudu charge pettakapothe tarvata regret 😬
+🔋 {pct}%. WiFi/Bluetooth avasaram lekapothe off cheyyi.
+⚠️ Battery {pct}%. Exam/meeting unte ippude charge pettu!
+🔌 {pct}% ey bro – nee phone ni ignore cheyyaku ❤️
+🪫 {pct}% – phone tired, nuvvu tired, iddaru rest teesukondi 😴
+🔋 {pct}%! Ee session lo {used}% vaadesav, ika chalu.
+😬 {pct}% matrame… dark mode on chesthe AMOLED lo save avtundi.
+🔌 {pct}% ki vachindi. Charger daggara unte ippude pettesey.
+🪫 {pct}% – Plugo request: please charge 🙏
+
+# critical
+🚨 {pct}%!! Phone ippudu off aite nenu emi cheyyalenu bro 😭
+🆘 {pct}% – charger, power bank, emaina sare – ippude!
+🚨 Bro {pct}%… ee notification kuda battery vaadutondi, tondaraga plug 😂
+🪫 {pct}% – phone last breath teesukuntondi 😵
+🚨 {pct}%! Ika scroll vaddu, charge pettu.
+🆘 Critical {pct}%. Emergency calls kosam konchem battery save cheyyi.
+🚨 {pct}% ey bro – 2 nimishallo phone off avvochu!
+🪫 {pct}%… idi joke kaadu, plug cheyyi 🙏
+🚨 {pct}% – battery khaali avvadaniki ready, nuvvu ready aa?
+🆘 Last call bro: {pct}%! 🔌
+
+# unplug
+⚡ {pct}%! Charger ki bye cheppu, phone ki hi cheppu 👋
+🔌 {pct}% – plug teeseyi, battery cool ga untundi ❄️
+💚 {pct}% charge complete. Ippudu teesesthe battery ki long life.
+⚡ Bro {pct}% vachindi, cable lagesey!
+🔋 {pct}% – idi enough, 100% kosam greed vaddu 😄
+💚 Charged {pct}%! Ready to go 🚀
+⚡ {pct}% – ika charger ki holiday ivvu.
+🔌 {pct}% aipoyindi bro, battery health ki unplug best.
+💚 {pct}%! Plugo approves ✅ Unplug cheyyi.
+⚡ {pct}% charge – ika phone ni free ga vadilesey.
+🔋 {pct}% reached – teeseyi, next session record start 📊
+💚 Phone {pct}% – fully loaded, unplug and go!
+⚡ {pct}%… inka plug lo unte battery ki bore kodutundi 😂
+🔌 {pct}% – ee level lo aapithe battery 2x ekkuva bratukutundi.
+💚 {pct}%! Charger teesi nee pani chusko bro.
+
+# summary_good
+🎉 {time}! Ee charge chala baaga nadichindi 💚
+🏆 Long run bro: {time}, drain {rate}%/hr maatrame.
+💪 {time} – nee phone ivala beast mode lo undi!
+🔋 {time} nadichindi, {used}% matrame vaadav. Superb!
+🎉 Battery hero session: {time} 🦸
+
+# summary_bad
+📉 {time} matrame bro… heavy usage aa leka background apps aa?
+😬 Drain {rate}%/hr – Apps tab lo top drainers chudu.
+📉 Battery tondaraga ayipoyindi: {time}. Next time better cheddam!
+👀 {used}% gone in {time}. Nenu suspect list ready chesa 📋
+😵 Weak session: {time}. Restrict suggestions try cheyyi.
+
+# summary_normal
+📊 {time} · {used}% · {rate}%/hr – session saved ✅
+🔋 Charge cycle complete: {time}.
+📊 {time} nadichindi. Sessions tab lo graph chudu 📈
+👍 Normal ga {time} nadichindi bro.
+📊 Session record aindi: {time}.
+
+# restrict
+🚫 {app} background lo ekkuva time spend chesindi – Restrict try cheyyi.
+👀 {app} – open cheyyakunda ne pani chestondi. Hmm 🤔
+🔋 {app} restrict chesthe ee drain taggutundi bro.
+🚫 {app}: background data ekkuva. Restricted ki marchu.
+😤 {app} nee battery ni silent ga tinestondi!
+🔍 Top suspect: {app}. Restrict chesi next session compare cheddam.
+🚫 {app} ki background permission avasarama? Aalochinchu bro.
+👀 {app} background lo {time} – idi chala ekkuva!
+🔋 {app} ni control cheyyi, battery nee control lo untundi 😎
+🚫 {app} – heavy background user. Restrict = more battery.
+😅 {app} ki nidra raadu anukunta, background lo tirugutune undi.
+🔍 {app} ivala battery bill ekkuva vesindi 🧾
+🚫 {app} background lo busy. Avasaram lekapothe Restricted pettu.
+👀 {app} – nuvvu chudakunda chala pani chesindi, restrict?
+🔋 {app} restrict chesthe extra time guarantee kaadu, kani chance ekkuva 👍
+
+# repeat
+🔁 {app} malli top lo – {n} sessions continuous ga!
+🔁 {n} sessions, same culprit: {app} 🕵️
+🔁 {app} prathi sari top drainers lo – restrict cheyyadaniki idi sign.
+🔁 {app} – {n} times top 3 lo. Ika chalu bro!
+
+# fast_drain
+🔥 {rate}%/hr! Phone heat avtondemo check cheyyi.
+👀 Ee drain speed suspicious: {rate}%/hr.
+🔥 Battery parigedutondi – {rate}%/hr. Apps tab chudu!
+😬 {rate}%/hr drain – camera/games on lo unnaya?
+🔥 Fast ga potondi bro: {rate}%/hr.
+
+# better
+📈 {time} better than average – nee restrict plan work aindi 💪
+📈 Wah! {time} extra ee session lo.
+📈 Improvement: average kanna {time} ekkuva 🎉
+
+# worse
+📉 {time} short ee sari – kotha app emaina install chesava?
+📉 Average kanna {time} takkuva bro, check cheddam.
+📉 Ee session lo {time} lost. Apps tab lo culprit chudu 👀
+
+# test
+🔔 Plugo test: anni set ✅ Battery alerts ilaage vastayi.
+🔔 Test bro! Real alerts chala takkuva sarlu matrame vastayi 😄
+🔔 Ding ding! Plugo notifications on lo unnayi 👍
+
+# low
+🔋 {pct}% – ika "1 more video" ane maata vaddu bro 😄
+🪫 Charge {pct}%. Phone ni pocket lo pettesi charger vethuku.
+⚠️ {pct}% maatrame – long call unte headphones teesko, charge pettu.
+🔋 {pct}%! Ee time lo plug chesthe evening varaku tension ledu.
+😬 {pct}% – battery icon red lo undi chusava?
+🔌 {pct}% bro. Laptop USB lo aina pettu, emi lekapothe.
+🪫 {pct}% ki vachindi – ivala chala vaadesav 😅
+🔋 {pct}% – Plugo suggestion: ippude charge, tarvata enjoy.
+⚡ {pct}% left. Auto-brightness on chesthe konchem help avtundi.
+🔋 {pct}%. Phone ki lunch break ivvu bro 🍱
+
+# unplug
+⚡ {pct}%! Cable teeseyi, nenu stopwatch on chesa ⏱️
+🔌 {pct}% – battery full happy mode lo undi 😊
+💚 {pct}% chalu bro, charger ki thank you cheppi teeseyi.
+⚡ {pct}% charge – night anthaa plug lo pettaku, battery health down avtundi.
+🔋 {pct}% – unplug time! Next session lo record break cheddam 🏆
+
+# restrict
+🚫 {app} background lo battery + data rendu vaadutondi – restrict cheyyi.
+👀 {app} ivala over-active. Restricted chesi chudu, problem aite revert cheyyochu.
+🔋 {app} – background lo nidra pokunda pani chestondi 😴❌
+🚫 {app} restrict chesthe notifications delay avvochu, kani battery ekkuva.
+🔍 {app} background activity ekkuva ga kanipistondi bro.
+
+# summary_normal
+📊 {time} nadichindi ee cycle. Normal ga undi 👍
+🔋 Session complete: {time} · {used}% used.
+📊 Plugo saved this session: {time}.
