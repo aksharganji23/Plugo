@@ -57,8 +57,10 @@ fun AppsScreen(resumeTick: Int, visible: Boolean) {
     if (!hasAccess) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalDockPadding.current)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalDockPadding.current),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (com.aksharganji23.plugo.ui.showRestrictedHelp(context)) item { com.aksharganji23.plugo.ui.RestrictedHelp() }
             item {
                 PCard {
                     Text("📱 Usage access kavali", style = MaterialTheme.typography.titleMedium)

@@ -84,6 +84,7 @@ object Perms {
         c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)
 
     fun openUsageAccess(c: Context) {
+        com.aksharganji23.plugo.data.Prefs.putLong(c, "usage_asked", 1)
         val pkg = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", c.packageName, null))
         try { c.startActivity(pkg) } catch (_: Exception) {
             try { c.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: Exception) {}

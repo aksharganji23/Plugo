@@ -2,6 +2,7 @@ package com.aksharganji23.plugo.ui
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -103,6 +104,10 @@ fun PlugoTheme(theme: Int, content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(LocalPlugoColors provides if (dark) DarkP else LightP) {
-        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = PlugoType, content = content)
+        val scheme = if (dark) DarkColors else LightColors
+        MaterialTheme(colorScheme = scheme, typography = PlugoType) {
+            // No Surface at the root, so set the default text colour ourselves – otherwise text is black on black in dark mode.
+            CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+        }
     }
 }

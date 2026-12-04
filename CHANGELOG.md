@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1]
+- Fixed: titles and card headings were invisible (dark text on dark background) in dark mode
+- New: step-by-step help when Android shows "App was denied access" for Usage access, with a button to open Plugo's App info
+
 ## [1.0.0]
 First version of Plugo 🔋
 - Charge-to-charge sessions: how long your battery ran, % used, drain per hour

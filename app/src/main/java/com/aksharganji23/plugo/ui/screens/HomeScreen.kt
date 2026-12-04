@@ -90,6 +90,7 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
     val needNotif = remember(resumeTick) { !Perms.notifications(context) }
     val needUsage = remember(resumeTick) { !UsageCollector.hasAccess(context) }
     val needBattery = remember(resumeTick) { !Perms.batteryUnrestricted(context) }
+    val restricted = remember(resumeTick) { com.aksharganji23.plugo.ui.showRestrictedHelp(context) }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -98,6 +99,9 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
     ) {
         if (update is UpdateState.Available || update is UpdateState.Downloading || update is UpdateState.Ready || update is UpdateState.Failed) {
             item { UpdateBanner(update) }
+        }
+        if (needUsage && restricted) {
+            item { com.aksharganji23.plugo.ui.RestrictedHelp() }
         }
         if (needNotif || needUsage || needBattery) item { SetupCard(needNotif, needUsage, needBattery, askNotifications) }
         item { Hero(live.level, live.charging, data.open, now.longValue) }

@@ -218,3 +218,44 @@ fun NetSplitCard(net: com.aksharganji23.plugo.data.NetSplit, live: Boolean = fal
         }
     }
 }
+
+/**
+ * Android 13+ blocks "Usage access" for apps installed from an APK ("App was denied access").
+ * Shown after the user has tried once, with the steps to unlock it.
+ */
+@Composable
+fun RestrictedHelp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    PCard {
+        Text("\"App was denied access\" vachinda? 🔐", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Play Store kakunda APK tho install chesina apps ki Android idi block chestundi. Oka sari unlock cheyyi:",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        listOf(
+            "1. Kinda button tho Plugo App info open cheyyi",
+            "2. Top-right ⋮ menu → \"Allow restricted settings\" → PIN/fingerprint",
+            "3. Back vachi Usage access → Plugo → on cheyyi"
+        ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Spacer(Modifier.height(10.dp))
+        Row {
+            androidx.compose.material3.Button(
+                onClick = { com.aksharganji23.plugo.Perms.openAppSettings(context, context.packageName) },
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Cv.colors.brandText)
+            ) { Text("Open App info") }
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.material3.OutlinedButton(onClick = { com.aksharganji23.plugo.Perms.openUsageAccess(context) }) { Text("Usage access") }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("⋮ kanipinchakapothe App info page lo kinda scroll cheyyi.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** True when the restricted-settings help should show: tried to allow usage access on Android 13+, still blocked. */
+fun showRestrictedHelp(context: android.content.Context): Boolean =
+    android.os.Build.VERSION.SDK_INT >= 33 &&
+        com.aksharganji23.plugo.data.Prefs.getLong(context, "usage_asked") == 1L &&
+        !com.aksharganji23.plugo.usage.UsageCollector.hasAccess(context)
