@@ -24,10 +24,12 @@ object Notifier {
     const val CH_TRACKER = "tracker"
     const val CH_ALERTS = "alerts"
     const val CH_UPDATES = "updates"
+    const val CH_SUMMARY = "summary"
 
     const val ID_TRACKER = 1
     const val ID_ALERT = 2
     const val ID_UPDATE = 3
+    const val ID_SUMMARY = 4
 
     const val DAILY_CAP = 3
 
@@ -44,6 +46,12 @@ object Notifier {
         nm.createNotificationChannel(
             NotificationChannel(CH_ALERTS, "Battery alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Low battery, unplug reminder, critical battery – only when needed."
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_SUMMARY, "Session summary", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "One quiet, swipe-away line when you plug in: how long the battery lasted."
+                setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
@@ -121,6 +129,46 @@ object Notifier {
             .build()
         context.getSystemService(NotificationManager::class.java).notify(ID_ALERT, n)
         return true
+    }
+
+    /** True when the user has hidden the always-on tracking notification (channel turned off). */
+    fun trackerHidden(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java).getNotificationChannel(CH_TRACKER)?.importance ==
+            NotificationManager.IMPORTANCE_NONE
+
+    /** Opens Android's settings for the tracking notification, where one switch hides it. Tracking keeps running. */
+    fun openTrackerChannelSettings(context: Context) {
+        val i = Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, CH_TRACKER)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try { context.startActivity(i) } catch (_: Exception) {
+            try {
+                context.startActivity(
+                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * The one-per-session line when you plug in. Quiet (no sound), swipe-away, replaces the previous one,
+     * and doesn't count towards the daily alert limit.
+     */
+    fun summary(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        val n = Notification.Builder(context, CH_SUMMARY)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context, 1))
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(ID_SUMMARY, n)
     }
 
     fun update(context: Context, title: String, text: String, intent: PendingIntent) {

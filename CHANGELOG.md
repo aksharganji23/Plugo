@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.3]
+- The always-on tracking notification can now be hidden in one tap (Home card or Settings → Notifications). Tracking keeps running
+- Instead, one quiet, swipe-away summary each time you plug in: how long the battery lasted and the % used
+- Session summary is now on by default
+
 ## [1.0.2]
 - Fixed: sliding along the dock could send the app to the home screen (Android's gesture navigation). The dock now sits above your phone's gesture area, and its edges no longer trigger the "back" swipe
 

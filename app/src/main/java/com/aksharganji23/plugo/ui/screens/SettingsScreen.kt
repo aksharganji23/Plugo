@@ -105,7 +105,19 @@ fun SettingsScreen(resumeTick: Int, askNotifications: () -> Unit, onBack: () -> 
                     ToggleRow("Critical battery (${TrackerService.CRITICAL}%)", "Comes even in quiet hours", s.criticalOn) { v -> Prefs.update(context) { it.copy(criticalOn = v) } }
                     ToggleRow("Unplug reminder", "Once per charge at ${s.unplugLevel}% – better battery health", s.unplugOn) { v -> Prefs.update(context) { it.copy(unplugOn = v) } }
                     if (s.unplugOn) LevelSlider("Remind at", s.unplugLevel, 80f..100f) { v -> Prefs.update(context) { it.copy(unplugLevel = v) } }
-                    ToggleRow("Session summary", "One line when you plug in (off by default)", s.summaryOn) { v -> Prefs.update(context) { it.copy(summaryOn = v) } }
+                    val trackerHidden = remember(resumeTick) { Notifier.trackerHidden(context) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Always-on tracking notification", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (trackerHidden) "Hidden ✅ – tracking still runs in the background"
+                                else "Android needs it to keep Plugo alive – you can hide it",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        TextButton(onClick = { Notifier.openTrackerChannelSettings(context) }) { Text(if (trackerHidden) "Show" else "Hide") }
+                    }
+                    ToggleRow("Session summary", "One quiet, swipe-away line each time you plug in", s.summaryOn) { v -> Prefs.update(context) { it.copy(summaryOn = v) } }
                     ToggleRow("Quiet hours 11 PM – 7 AM", "No alerts at night except critical", s.quietOn) { v -> Prefs.update(context) { it.copy(quietOn = v) } }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(onClick = {

@@ -23,6 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -91,6 +93,8 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
     val needUsage = remember(resumeTick) { !UsageCollector.hasAccess(context) }
     val needBattery = remember(resumeTick) { !Perms.batteryUnrestricted(context) }
     val restricted = remember(resumeTick) { com.aksharganji23.plugo.ui.showRestrictedHelp(context) }
+    var hideSkipped by remember { mutableStateOf(com.aksharganji23.plugo.data.Prefs.getLong(context, "hide_skip") == 1L) }
+    val needHide = remember(resumeTick) { !needNotif && !com.aksharganji23.plugo.notify.Notifier.trackerHidden(context) } && !hideSkipped
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -104,6 +108,31 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
             item { com.aksharganji23.plugo.ui.RestrictedHelp() }
         }
         if (needNotif || needUsage || needBattery) item { SetupCard(needNotif, needUsage, needBattery, askNotifications) }
+        if (needHide && !needUsage && !needBattery) {
+            item {
+                PCard {
+                    Text("🙈 Always-on notification hide cheyyala?", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Next screen lo switch off cheyyi – tracking background lo continue avtundi. " +
+                            "Badulu prathi session ki okate quiet summary vastundi, swipe chesthe pothundi.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row {
+                        Button(
+                            onClick = { com.aksharganji23.plugo.notify.Notifier.openTrackerChannelSettings(context) },
+                            colors = ButtonDefaults.buttonColors(containerColor = Cv.colors.brandText)
+                        ) { Text("Hide it") }
+                        Spacer(Modifier.width(8.dp))
+                        TextButton(onClick = {
+                            com.aksharganji23.plugo.data.Prefs.putLong(context, "hide_skip", 1)
+                            hideSkipped = true
+                        }) { Text("Keep it") }
+                    }
+                }
+            }
+        }
         item { Hero(live.level, live.charging, data.open, now.longValue) }
         val open = data.open
         if (open != null && !live.charging) {

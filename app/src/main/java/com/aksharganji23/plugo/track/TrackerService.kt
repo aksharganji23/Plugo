@@ -233,7 +233,7 @@ class TrackerService : Service() {
         } catch (_: Exception) {}
         db.cleanup(Prefs.settings.value.cleanupDays)
         Db.bump()
-        if (Prefs.settings.value.summaryOn && !s.partial && s.durationMs() > 30 * 60_000) {
+        if (Prefs.settings.value.summaryOn && s.durationMs() > 10 * 60_000) {
             val avg = averageDuration(db, exclude = id)
             val cat = when {
                 avg <= 0 -> "summary_normal"
@@ -241,8 +241,12 @@ class TrackerService : Service() {
                 s.durationMs() < avg * 0.85 -> "summary_bad"
                 else -> "summary_normal"
             }
-            val text = MessageBank.pick(this, cat, vars(s, level))
-            Notifier.alert(this, "Plugo · session done", text)
+            val text = MessageBank.pick(this, if (s.partial) "summary_normal" else cat, vars(s, level))
+            Notifier.summary(
+                this,
+                "Plugo · ${Fmt.dur(s.durationMs())} · ${s.startLevel}% → $level%" + if (s.partial) " (partial)" else "",
+                text
+            )
         }
     }
 

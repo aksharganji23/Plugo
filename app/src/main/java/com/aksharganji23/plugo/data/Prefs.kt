@@ -14,7 +14,7 @@ data class Settings(
     val criticalOn: Boolean = true,
     val unplugOn: Boolean = true,
     val unplugLevel: Int = 90,
-    val summaryOn: Boolean = false,
+    val summaryOn: Boolean = true,
     val quietOn: Boolean = true,
     val cleanupDays: Int = 30,
     val ignored: Set<String> = emptySet()
@@ -30,6 +30,10 @@ object Prefs {
     fun init(context: Context) {
         if (::store.isInitialized) return
         store = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        // v1.0.3: the session summary replaces the always-on notification, so switch it on once for existing installs.
+        if (!store.getBoolean("mig_103", false)) {
+            store.edit().putBoolean("summary_on", true).putBoolean("mig_103", true).apply()
+        }
         _settings.value = read()
     }
 
@@ -43,7 +47,7 @@ object Prefs {
         criticalOn = store.getBoolean("crit_on", true),
         unplugOn = store.getBoolean("unplug_on", true),
         unplugLevel = store.getInt("unplug_level", 90),
-        summaryOn = store.getBoolean("summary_on", false),
+        summaryOn = store.getBoolean("summary_on", true),
         quietOn = store.getBoolean("quiet_on", true),
         cleanupDays = store.getInt("cleanup_days", 30),
         ignored = store.getStringSet("ignored", emptySet())!!.toSet()
