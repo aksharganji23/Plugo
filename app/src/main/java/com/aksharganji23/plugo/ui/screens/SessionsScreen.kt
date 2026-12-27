@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -59,36 +60,62 @@ import java.util.Locale
 
 @Composable
 fun SessionsScreen() {
+    // 0 = battery sessions (unplug → plug in), 1 = charges (plug in → unplug)
+    var mode by rememberSaveable { mutableStateOf(0) }
+    var openId by rememberSaveable { mutableStateOf(-1L) }
+    var openChargeId by rememberSaveable { mutableStateOf(-1L) }
+    BackHandler(enabled = openId >= 0 || openChargeId >= 0) { openId = -1; openChargeId = -1 }
+
+    val screen = when {
+        openId >= 0 -> "s$openId"
+        openChargeId >= 0 -> "c$openChargeId"
+        else -> "list$mode"
+    }
+    AnimatedContent(screen, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) }, label = "sessions") { key ->
+        when {
+            key.startsWith("s") -> SessionDetail(key.drop(1).toLong(), onBack = { openId = -1 })
+            key.startsWith("c") -> ChargeDetail(key.drop(1).toLong(), onBack = { openChargeId = -1 })
+            else -> Column(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("🔋 Battery sessions") })
+                    androidx.compose.material3.FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("⚡ Charging") })
+                }
+                Box(Modifier.weight(1f)) {
+                    if (mode == 0) SessionList { openId = it } else ChargeList { openChargeId = it }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionList(onOpen: (Long) -> Unit) {
     val context = LocalContext.current
     val changes by Db.changes.collectAsState()
-    var openId by rememberSaveable { mutableStateOf(-1L) }
     val sessions by produceState(emptyList<Session>(), changes) {
         value = withContext(Dispatchers.IO) { Db.get(context).closedSessions() }
     }
-    BackHandler(enabled = openId >= 0) { openId = -1 }
-
-    AnimatedContent(openId, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) }, label = "sessions") { id ->
-        if (id >= 0) {
-            SessionDetail(id, onBack = { openId = -1 })
-        } else if (sessions.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(60.dp))
-                Text("📋", style = MaterialTheme.typography.headlineLarge)
-                Text("Inka sessions levu", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Charge → unplug → malli charge. Prathi cycle ikkada save avtundi.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        } else {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalDockPadding.current),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                item { SectionTitle("${sessions.size} charge-to-charge sessions") }
-                items(sessions, key = { it.id }) { s -> SessionRow(s) { openId = s.id } }
-            }
+    if (sessions.isEmpty()) {
+        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(60.dp))
+            Text("📋", style = MaterialTheme.typography.headlineLarge)
+            Text("Inka sessions levu", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Charge → unplug → malli charge. Prathi cycle ikkada save avtundi.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    } else {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = LocalDockPadding.current),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item { SectionTitle("${sessions.size} charge-to-charge sessions") }
+            items(sessions, key = { it.id }) { s -> SessionRow(s) { onOpen(s.id) } }
         }
     }
 }
@@ -128,6 +155,7 @@ private data class Detail(val s: Session?, val readings: List<Reading>, val usag
 private fun SessionDetail(id: Long, onBack: () -> Unit) {
     val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
+    var sort by rememberSaveable { mutableStateOf(UsageSort.BATTERY) }
     val d by produceState(Detail(null, emptyList(), emptyList()), id) {
         value = withContext(Dispatchers.IO) {
             val db = Db.get(context)
@@ -179,8 +207,12 @@ private fun SessionDetail(id: Long, onBack: () -> Unit) {
             }
         }
         if (d.usage.isNotEmpty()) {
-            item { SectionTitle("Top apps this session") }
-            items(d.usage.take(10), key = { it.pkg }) { u -> UsageRow(u, d.usage.first().score) }
+            item { SectionTitle("Apps this session") }
+            item { UsageHeader(d.usage, sort) { sort = it } }
+            val sorted = sortUsage(d.usage, sort)
+            val max = sorted.maxOfOrNull { usageMetric(it, sort) } ?: 0.0
+            val total = d.usage.sumOf { it.fgMs }
+            items(sorted.take(30), key = { it.pkg }) { u -> UsageRow(u, max, total, sort) }
         }
     }
     if (confirm) {
@@ -195,29 +227,78 @@ private fun SessionDetail(id: Long, onBack: () -> Unit) {
     }
 }
 
-/** One app's usage with a relative impact bar. */
+/** How the app list is ordered. */
+enum class UsageSort(val label: String) { BATTERY("Battery"), SCREEN("Screen time"), BACKGROUND("Background"), DATA("Data") }
+
+fun usageMetric(u: AppUsage, sort: UsageSort): Double = when (sort) {
+    UsageSort.BATTERY -> u.score
+    UsageSort.SCREEN -> u.fgMs.toDouble()
+    UsageSort.BACKGROUND -> u.fgsMs.toDouble()
+    UsageSort.DATA -> u.bgBytes.toDouble()
+}
+
+fun sortUsage(list: List<AppUsage>, sort: UsageSort): List<AppUsage> =
+    list.sortedByDescending { usageMetric(it, sort) }.filter { sort == UsageSort.BATTERY || usageMetric(it, sort) > 0 }
+
+/** Sort switch + total screen time, shown above an app list. */
 @Composable
-fun UsageRow(u: AppUsage, maxScore: Double, isSelf: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
+fun UsageHeader(list: List<AppUsage>, sort: UsageSort, onSort: (UsageSort) -> Unit) {
+    val totalScreen = list.sumOf { it.fgMs }
+    Column {
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(UsageSort.entries.toList()) { s ->
+                androidx.compose.material3.FilterChip(selected = s == sort, onClick = { onSort(s) }, label = { Text(s.label) })
+            }
+        }
+        if (totalScreen > 0) {
+            Text(
+                "📱 Total screen time: ${Fmt.exact(totalScreen)}",
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 6.dp, top = 4.dp)
+            )
+        }
+    }
+}
+
+/** One app's usage: exact screen time, opens, share of screen time, background time and data, with a bar for the chosen sort. */
+@Composable
+fun UsageRow(
+    u: AppUsage, maxValue: Double, totalScreenMs: Long, sort: UsageSort = UsageSort.BATTERY,
+    isSelf: Boolean = false, trailing: (@Composable () -> Unit)? = null
+) {
     PCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(if (isSelf) "${u.label} (Plugo itself)" else u.label, fontWeight = FontWeight.SemiBold)
                 Text(
                     buildList {
-                        add("📱 ${Fmt.dur(u.fgMs)} screen")
-                        if (u.fgsMs > 60_000) add("⚙️ ${Fmt.dur(u.fgsMs)} background")
-                        if (u.bgBytes > 100_000) add("📶 ${Fmt.bytes(u.bgBytes)} bg data")
+                        add("📱 ${Fmt.exact(u.fgMs)} screen")
+                        if (u.launches > 0) add("opened ${u.launches}×")
+                        if (totalScreenMs > 0 && u.fgMs > 0) add("${(u.fgMs * 100 / totalScreenMs).coerceAtLeast(1L)}% of screen time")
                     }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                val bg = buildList {
+                    if (u.fgsMs > 0) add("⚙️ ${Fmt.exact(u.fgsMs)} background")
+                    if (u.bgBytes > 0) add("📶 ${Fmt.bytes(u.bgBytes)} bg data")
+                }
+                if (bg.isNotEmpty()) {
+                    Text(bg.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
         }
         Spacer(Modifier.height(8.dp))
-        val frac = if (maxScore > 0) (u.score / maxScore).toFloat().coerceIn(0.02f, 1f) else 0f
+        val v = usageMetric(u, sort)
+        val frac = if (maxValue > 0) (v / maxValue).toFloat().coerceIn(0.02f, 1f) else 0f
         androidx.compose.material3.LinearProgressIndicator(
             progress = { frac }, modifier = Modifier.fillMaxWidth().height(6.dp),
-            color = if (isSelf) Cv.colors.success else Cv.colors.brandText,
+            color = if (isSelf) Cv.colors.success else when (sort) {
+                UsageSort.SCREEN -> Cv.colors.brandText
+                UsageSort.BACKGROUND -> Cv.colors.warning
+                UsageSort.DATA -> MaterialTheme.colorScheme.tertiary
+                UsageSort.BATTERY -> Cv.colors.brandText
+            },
             trackColor = MaterialTheme.colorScheme.surfaceVariant, drawStopIndicator = {}
         )
     }

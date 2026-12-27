@@ -22,6 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -96,7 +99,10 @@ fun AppsScreen(resumeTick: Int, visible: Boolean) {
         }
     }
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
-    val max = data.list.maxOfOrNull { it.score } ?: 0.0
+    var sort by rememberSaveable { mutableStateOf(UsageSort.BATTERY) }
+    val sorted = remember(data.list, sort) { sortUsage(data.list, sort) }
+    val max = sorted.maxOfOrNull { usageMetric(it, sort) } ?: 0.0
+    val totalScreen = data.list.sumOf { it.fgMs }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -125,9 +131,10 @@ fun AppsScreen(resumeTick: Int, visible: Boolean) {
             }
         }
         if (data.list.isNotEmpty()) {
-            item { SectionTitle("Top apps · ee session") }
-            items(data.list.take(25), key = { it.pkg }) { u ->
-                UsageRow(u, max, isSelf = u.pkg == context.packageName)
+            item { SectionTitle("Apps · ee session") }
+            item { UsageHeader(data.list, sort) { sort = it } }
+            items(sorted.take(30), key = { it.pkg }) { u ->
+                UsageRow(u, max, totalScreen, sort, isSelf = u.pkg == context.packageName)
             }
         } else {
             item {

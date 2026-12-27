@@ -369,3 +369,11 @@
 📊 {time} nadichindi ee cycle. Normal ga undi 👍
 🔋 Session complete: {time} · {used}% used.
 📊 Plugo saved this session: {time}.
+
+# charge_slow
+🐢 Ee sari charging chala slow ga undi ({rate}%/min) – cable leka adapter check cheyyi bro.
+🐢 Normal kanna slow ga charge aindi. Original charger vaadava?
+🐢 Slow charge alert: {rate}%/min matrame. Charging lo phone vaadithe ilaane avtundi 😅
+🐢 Charging speed down bro – USB port/laptop lo pettava? Wall charger best.
+🐢 Ee charge slow – cable loose ga unda? Oka sari check cheyyi.
+🐢 {rate}%/min… nee usual kanna takkuva. Heat ekkuva unte kuda slow avtundi.

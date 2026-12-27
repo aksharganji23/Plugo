@@ -63,9 +63,11 @@ object Updater {
     val releasesUrl: String get() = "https://github.com/$repo/releases"
 
     fun restore(context: Context) {
-        val info = UpdateInfo.fromJson(Prefs.getString(context, "upd_info")) ?: return
-        if (!isNewer(info.tag)) {
-            Prefs.putString(context, "upd_info", null); Prefs.putString(context, "upd_ready", null); return
+        val info = UpdateInfo.fromJson(Prefs.getString(context, "upd_info"))
+        if (info == null || !isNewer(info.tag)) {
+            Prefs.putString(context, "upd_info", null); Prefs.putString(context, "upd_ready", null)
+            cleanupDownloads(context)
+            return
         }
         state.value = if (Prefs.getString(context, "upd_ready") == info.tag) UpdateState.Ready(info) else UpdateState.Available(info)
     }
@@ -190,6 +192,29 @@ object Updater {
         Prefs.putLong(context, "upd_dl_id", id)
         Prefs.putString(context, "upd_info", info.toJson())
         state.value = UpdateState.Downloading(info)
+    }
+
+    /**
+     * Deletes update APKs that Plugo downloaded and no longer needs – like WhatsApp, nothing is left in Downloads.
+     * Runs right after an update installs, and on app start. A download for a version newer than the
+     * installed one is kept (that's the update you haven't installed yet).
+     */
+    fun cleanupDownloads(context: Context) {
+        try {
+            val dm = context.getSystemService(DownloadManager::class.java)
+            // DownloadManager only returns downloads made by Plugo itself.
+            dm.query(DownloadManager.Query()).use { c ->
+                val idCol = c.getColumnIndex(DownloadManager.COLUMN_ID)
+                val titleCol = c.getColumnIndex(DownloadManager.COLUMN_TITLE)
+                val statusCol = c.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                while (c.moveToNext()) {
+                    val id = c.getLong(idCol)
+                    val tag = c.getString(titleCol).orEmpty().removePrefix("Plugo ").trim()
+                    val failed = c.getInt(statusCol) == DownloadManager.STATUS_FAILED
+                    if (failed || tag.isBlank() || !isNewer(tag)) dm.remove(id) // also deletes the file
+                }
+            }
+        } catch (_: Exception) {}
     }
 
     fun downloadsIntent(context: Context): PendingIntent = PendingIntent.getActivity(

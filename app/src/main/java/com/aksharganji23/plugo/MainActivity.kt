@@ -74,7 +74,6 @@ import com.aksharganji23.plugo.ui.screens.SessionsScreen
 import com.aksharganji23.plugo.ui.screens.SettingsScreen
 import com.aksharganji23.plugo.update.Updater
 import kotlinx.coroutines.launch
-import kotlin.math.floor
 
 val DOCK_ITEMS = listOf(
     DockItem("Home", Icons.Default.Home),
@@ -211,8 +210,11 @@ private fun Root(resumeTick: Int, tabRequest: Int, onTabHandled: () -> Unit, ask
             onSelect = { scope.launch { pager.animateScrollToPage(it) } },
             onScrub = { f ->
                 scope.launch {
-                    val p = floor(f).toInt().coerceIn(0, DOCK_ITEMS.size - 1)
-                    pager.scrollToPage(p, (f - p).coerceIn(0f, 0.99f))
+                    // The pager only accepts an offset between -0.5 and 0.5 from a page (anything else crashed
+                    // the app while sliding past the middle of two tabs). Snap to the nearest page.
+                    val clamped = f.coerceIn(0f, (DOCK_ITEMS.size - 1).toFloat())
+                    val p = kotlin.math.round(clamped).toInt()
+                    pager.scrollToPage(p, (clamped - p).coerceIn(-0.5f, 0.5f))
                 }
             },
             modifier = Modifier

@@ -57,7 +57,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private data class HomeData(val open: Session?, val last: Session?, val avgMs: Long, val avgRate: Double)
+private data class HomeData(
+    val open: Session?, val last: Session?, val avgMs: Long, val avgRate: Double,
+    val charge: com.aksharganji23.plugo.data.Charge? = null,
+    val bands: Array<Double?> = arrayOfNulls(10)
+)
 
 @Composable
 fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, openApps: () -> Unit) {
@@ -79,7 +83,8 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
             val closed = db.closedSessions(30).filter { !it.partial && it.durationMs() > 30 * 60_000 }
             HomeData(
                 db.openSession(), db.lastClosed(), TrackerService.averageDuration(db),
-                if (closed.size >= 2) closed.map { it.drainPerHour() }.average() else 0.0
+                if (closed.size >= 2) closed.map { it.drainPerHour() }.average() else 0.0,
+                db.openCharge(), db.minutesPerPercentByBand()
             )
         }
     }
@@ -133,7 +138,11 @@ fun HomeScreen(resumeTick: Int, visible: Boolean, askNotifications: () -> Unit, 
                 }
             }
         }
-        item { Hero(live.level, live.charging, data.open, now.longValue) }
+        item {
+            val unplugAt = com.aksharganji23.plugo.data.Prefs.settings.collectAsState().value.unplugLevel
+            if (live.charging) ChargingHero(live.level, data.charge, data.bands, unplugAt, now.longValue)
+            else Hero(live.level, false, data.open, now.longValue)
+        }
         val open = data.open
         if (open != null && !live.charging) {
             val rate = open.drainPerHour(live.level, now.longValue)
@@ -224,6 +233,63 @@ private fun Hero(level: Int, charging: Boolean, open: Session?, now: Long) {
                 HeroStat("Drain", "${Fmt.rate(rate)}%/h")
                 HeroStat("Left (est.)", if (rate > 0.2) Fmt.dur((level / rate * 3_600_000).toLong()) else "–")
             }
+        }
+    }
+}
+
+/** Home while plugged in: how long it's been charging, speed, and time to the unplug level / full. */
+@Composable
+private fun ChargingHero(level: Int, c: com.aksharganji23.plugo.data.Charge?, bands: Array<Double?>, unplugAt: Int, now: Long) {
+    val fmt = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val speed = c?.perMinute(level, now) ?: 0.0
+    val toTarget = com.aksharganji23.plugo.data.ChargeEta.minutes(level, unplugAt, speed, bands)
+    val toFull = com.aksharganji23.plugo.data.ChargeEta.minutes(level, 100, speed, bands)
+    HeroCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (c != null) "Charging ⚡ since ${fmt.format(Date(c.startMs))}" else "Charging ⚡",
+                    color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Medium
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(if (c != null) clock(c.durationMs(now)) else "–", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black)
+                Text(
+                    buildList {
+                        if (c != null) add("🔌 ${c.plugName}")
+                        if (c != null && speed > 0) add(if (c.isFast(level, now)) "⚡ fast" else "normal")
+                        if (c != null) add("+${c.gained(level)}%")
+                    }.joinToString(" · ").ifEmpty { "Unplug chesthe kotha session start" },
+                    color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Text(if (level >= 0) "$level%" else "…", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+        }
+        Spacer(Modifier.height(14.dp))
+        LinearProgressIndicator(
+            progress = { (level.coerceAtLeast(0)) / 100f },
+            modifier = Modifier.fillMaxWidth().height(8.dp),
+            color = Color.White, trackColor = Color.White.copy(alpha = 0.25f), drawStopIndicator = {}
+        )
+        Spacer(Modifier.height(14.dp))
+        Row {
+            HeroStat("Speed", if (speed > 0) "${Fmt.rate(speed)}%/min" else "measuring…")
+            HeroStat("To $unplugAt%", when {
+                level >= unplugAt -> "done ✅"
+                toTarget != null -> Fmt.dur(toTarget * 60_000)
+                else -> "–"
+            })
+            HeroStat("To 100%", when {
+                level >= 100 -> "full ✅"
+                toFull != null -> Fmt.dur(toFull * 60_000)
+                else -> "–"
+            })
+        }
+        if (toFull != null && level < 100) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Full by ~${fmt.format(Date(now + toFull * 60_000))}",
+                color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }

@@ -39,6 +39,7 @@ class TrackerService : Service() {
     private val io = Executors.newSingleThreadExecutor()
     private var lastLevel = -1
     private var lastCharging: Boolean? = null
+    private var lastPlug = -1
     private var screenOnSince = 0L
 
     // Wi-Fi / mobile data / offline split. Android tells us when the connection changes – no polling.
@@ -140,21 +141,23 @@ class TrackerService : Service() {
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
         if (raw < 0) return
         val level = raw * 100 / scale
-        val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val plugType = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) // 1 AC, 2 USB, 4 wireless
+        val plugged = plugType != 0
         val charging = forceCharging ?: plugged
         val temp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f
         live.value = Live(level, charging, temp)
         // BATTERY_CHANGED also fires for tiny voltage/temperature changes – ignore those.
-        if (level == lastLevel && charging == lastCharging) return
+        if (level == lastLevel && charging == lastCharging && plugType == lastPlug) return
         val stateChanged = charging != lastCharging
         val prev = lastLevel
         lastLevel = level
         lastCharging = charging
-        onIo { handle(level, charging, stateChanged, prev) }
+        lastPlug = plugType
+        onIo { handle(level, charging, stateChanged, prev, plugType) }
     }
 
     /** Runs on the single background thread. */
-    private fun handle(level: Int, charging: Boolean, stateChanged: Boolean, prevLevel: Int) {
+    private fun handle(level: Int, charging: Boolean, stateChanged: Boolean, prevLevel: Int, plug: Int) {
         val db = Db.get(this)
         val now = System.currentTimeMillis()
         var open = db.openSession()
@@ -167,8 +170,18 @@ class TrackerService : Service() {
                 open = null
             }
             if (stateChanged) Prefs.putLong(this, "charge_start", now)
+            // ---- charging time tracking ----
+            val oc = db.openCharge()
+            if (oc == null) {
+                // A real plug-in if we saw it unplugged before; otherwise Plugo started mid-charge.
+                db.startCharge(now, level, plug, partial = knownBefore != 0L)
+            } else {
+                if (prevLevel in 0 until level) { db.addChargeReading(oc.id, now, level); Db.bump() }
+                if (oc.plug == 0 && plug != 0) db.setChargePlug(oc.id, plug)
+            }
             checkUnplugAlert(level)
         } else {
+            db.openCharge()?.let { db.endCharge(it.id, now, level) }
             if (open == null) {
                 // A real unplug if we saw it plugged before; otherwise Plugo started mid-way.
                 val partial = knownBefore != 1L
@@ -241,7 +254,9 @@ class TrackerService : Service() {
                 s.durationMs() < avg * 0.85 -> "summary_bad"
                 else -> "summary_normal"
             }
-            val text = MessageBank.pick(this, if (s.partial) "summary_normal" else cat, vars(s, level))
+            val lastCharge = db.lastCharge()?.takeIf { !it.partial && it.gained() > 0 }
+            val chargeLine = lastCharge?.let { "\n⚡ Last charge: ${Fmt.dur(it.durationMs())} lo ${it.startLevel}% → ${it.endLevel}%" } ?: ""
+            val text = MessageBank.pick(this, if (s.partial) "summary_normal" else cat, vars(s, level)) + chargeLine
             Notifier.summary(
                 this,
                 "Plugo · ${Fmt.dur(s.durationMs())} · ${s.startLevel}% → $level%" + if (s.partial) " (partial)" else "",
@@ -315,6 +330,11 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             TrackerService.start(context)
+        }
+        // Just updated → delete the APK that was used to install it.
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            Prefs.init(context)
+            com.aksharganji23.plugo.update.Updater.restore(context)
         }
     }
 }

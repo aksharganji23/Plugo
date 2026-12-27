@@ -198,6 +198,17 @@ object Fmt {
         }
     }
 
+    /** Exact time: "1h 05m 12s", "41m 23s", "38s". */
+    fun exact(ms: Long): String {
+        val t = (ms / 1000).coerceAtLeast(0)
+        val h = t / 3600; val m = (t % 3600) / 60; val sec = t % 60
+        return when {
+            h > 0 -> String.format(java.util.Locale.US, "%dh %02dm %02ds", h, m, sec)
+            m > 0 -> String.format(java.util.Locale.US, "%dm %02ds", m, sec)
+            else -> "${sec}s"
+        }
+    }
+
     fun rate(r: Double): String = if (r <= 0.0) "–" else String.format(java.util.Locale.US, "%.1f", r)
 
     fun bytes(b: Long): String = when {
